@@ -45,8 +45,8 @@ All filters are optional:
 | `featured` | `true` or `false`. |
 | `include_live_moderated` | Defaults to `false`. Set `true` to include voices whose generated text ElevenLabs checks against prohibited categories, which may add latency. |
 | `sort` | `created_date` (default), `usage_character_count_1y`, `trending`, or `cloned_by_count`. |
-| `page`, `page_size` | `page` starts at 0. `page_size` is 1 to 100, default 30. |
-| `min_notice_period_days` | Only voices whose owner must give at least this many days' notice before removing them. |
+| `page`, `page_size` | `page` is 0 to 10,000, default 0. `page_size` is 1 to 100, default 30. |
+| `min_notice_period_days` | 0 to 3,650. Only voices whose owner must give at least this many days' notice before removing them. |
 
 Invalid values return `400`. Other ElevenLabs parameters are ignored.
 
