@@ -17,6 +17,8 @@ Hicap-bound model transports, including scripts and jobs; list deferrals explici
 caller context through shared helpers, fallback paths, retries and queues.
 Inspect the actual named roles already used by product workflows so the helper
 does not serialize valid JSON while dropping the agent dimension.
+For custom and standard tags, keep the Name in the UI and serialize only the
+unique_id as the key. Test that changing a label preserves the outgoing key.
 
 Before making changes, read and apply the complete versioned shared contract at
 https://docs.hicap.ai/onboarding-prompts/focused-attribution-contract-v1.

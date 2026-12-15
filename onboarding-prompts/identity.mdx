@@ -92,8 +92,11 @@ Learn from the previous base-attribution step; do not redesign it.
    Produce a field table: existing/proposed key, meaning, trusted source, scope,
    capture time, representation, cardinality, missing-value policy, propagation,
    storage destination, access controls, retention, and reporting capability.
-   Reuse approved keys. If none exist, propose customer_org, end_user, user_tier,
-   and trigger as application conventions, not reserved Hicap fields.
+   Record each dimension's display Name and stable unique_id. Use only the
+   unique_id as the key. This ID identifies the dimension itself, never a person.
+   Reuse approved keys. If none exist, propose customer_org, end_user and
+   user_tier as custom dimensions where applicable. Trigger / trigger describes
+   the initiating event. Keep this distinct from the request kind (action).
    Keep customer organization separate from Hicap's provisioned Organization.
    Tags are descriptive metadata, never an authorization or tenant-isolation mechanism.
 

@@ -4,24 +4,49 @@ description: 'How the Hicap AI Gateway labels and groups traffic so you can slic
 icon: 'tags'
 ---
 
-Dimensions are tag keys attached to each request. Segments group requests using rules across one or more dimensions.
+Tags tell you which work a model request supported. For example, two calls for the same **Feature** can have different **Operations**. One rewrites a question and the other answers it. A segment can select both calls by feature or just the answers by operation.
 
 ## Definitions
 
-- A **tag** is a `key:value` pair attached to a request.
-- A **dimension** is the key part of a tag, such as `agent`, `channel`, `env`, `feature`, or `system`.
-- A **dimension value** is the value assigned to that key.
-- A **segment** is a named, rule-defined subset of traffic. Its clauses combine dimensions with `AND`; a clause can match any of several values for one dimension.
-
-Tags describe a request as you send it. Dimensions are the tag keys, and segments select requests using rules over those dimensions.
+- Each **dimension** has a display **Name** and a stable, case-sensitive **`unique_id`**. For example, **Agent Type** has the ID `agent_type`.
+- A **tag** pairs that ID with a string value on a request. In `{"agent_type":"Explore"}`, the ID is `agent_type` and the value is `Explore`.
+- A **segment** selects traffic using rules across one or more dimensions.
 
 <Note>
   Dimensions describe a *request*. They are separate from the provisioned **Organizations**, **Applications**, **Connections**, and **Keys** described in [Organizations, Applications, Connections & Keys](/concepts/applications-connections-keys). An application may send an approved `team` dimension; that tag is not the same thing as a provisioned Hicap team or an access control.
 </Note>
 
+## Dimension catalog
+
+All 11 dimensions below are built in. New Attribution flows select the six **standard** dimensions by default. Include only values you can substantiate for this request. **Optional** dimensions describe particular events. **Observed** dimensions come from the software making the call.
+
+| Name | `unique_id` | Kind | Meaning | Example |
+| --- | --- | --- | --- | --- |
+| Agent | `agent` | Standard | Responsible AI workflow or named business role | `support-assistant` |
+| Environment | `env` | Standard | Deployment environment | `Production` |
+| System | `system` | Standard | Service or application responsible for the work | `help-center` |
+| Feature | `feature` | Standard | Business capability the caller is using | `article-search` |
+| Domain | `domain` | Standard | Approved business area | `support` |
+| Operation | `operation` | Standard | Model-powered step within the feature | `rewrite-question` |
+| Action | `action` | Optional | Kind of request | `turn` |
+| Function | `function` | Optional | Tool or function identified for this request | `search_articles` |
+| Trigger | `trigger` | Optional | Event that started the workflow | `user-action` |
+| Agent Type | `agent_type` | Observed | Technical role reported by the harness | `Explore` |
+| Harness | `harness` | Observed | Software client making the request | `codex-cli` |
+
+Keep service-wide values such as Environment and System in configuration when they apply to every caller. Set Feature, Operation and Agent at the call site. Only set Function when the request identifies a particular tool or function. Advertising a list of tools does not establish which one ran.
+
+Values are case-sensitive. The request examples use Brewgate's `Production` spelling. If your deployment already sends `production`, preserve that exact value in requests and filters. Changing case splits the reporting history across two values.
+
+Use the same Name and `unique_id` distinction for custom dimensions. For example, give **Cost Center** the ID `cost_center`. Use short, unique IDs of up to 64 letters (A–Z, a–z), digits, underscores or hyphens for Attribution. Keep the ID when a label changes. `agent-type` and `agent_type` are distinct keys even if they look alike in a chart.
+
+Use **Dimensions** in the Attribution flow to select any of the five optional and observed dimensions. They use no custom slots. Use **Organization settings → Attribution dimensions** only to enable custom IDs such as `cost_center`. Inspect **Logs → Request tags** to compare stored keys with the IDs shown in the flow.
+
 ## How tags are sent
 
-Attach tags to any request with the `x-hicap-tags` header. Its value is one flat JSON object mapping dimension keys to string values. Keep values short and stable; do not include credentials, prompts, direct personal identifiers, or request/session IDs. Opaque identity references require the approved handling described below.
+For model requests through the Hicap Gateway, send one `x-hicap-tags` header containing a flat JSON object. Use only the `unique_id` as the key and a string as the value. Keep display names and catalog metadata out of the payload. For inference routed elsewhere, see [OpenTelemetry attribution](/analytics/external-applications#request-tags).
+
+Keep values short and stable. Exclude credentials, prompts, direct personal identifiers and request or session IDs. Opaque identity references require the approved handling described below.
 
 <Tabs>
   <Tab title="curl">
@@ -29,7 +54,7 @@ Attach tags to any request with the `x-hicap-tags` header. Its value is one flat
     curl https://api.hicap.ai/v1/chat/completions \
       -H "api-key: $HICAP_API_KEY" \
       -H "Content-Type: application/json" \
-      -H 'x-hicap-tags: {"feature": "product-recommendations", "channel": "web", "env": "production"}' \
+      -H 'x-hicap-tags: {"system":"storefront","env":"Production","feature":"product-recommendations","operation":"rank-products"}' \
       -d '{
         "model": "gpt-5.5",
         "messages": [
@@ -48,7 +73,10 @@ Attach tags to any request with the `x-hicap-tags` header. Its value is one flat
       defaultHeaders: { "api-key": process.env.HICAP_API_KEY },
     });
 
-    const tags = { feature: "product-recommendations", channel: "web", env: "production" };
+    const tags = {
+      system: "storefront", env: "Production",
+      feature: "product-recommendations", operation: "rank-products",
+    };
 
     const response = await client.chat.completions.create(
       {
@@ -73,7 +101,10 @@ Attach tags to any request with the `x-hicap-tags` header. Its value is one flat
         default_headers={"api-key": os.environ["HICAP_API_KEY"]},
     )
 
-    tags = {"feature": "product-recommendations", "channel": "web", "env": "production"}
+    tags = {
+        "system": "storefront", "env": "Production",
+        "feature": "product-recommendations", "operation": "rank-products",
+    }
 
     response = client.chat.completions.create(
         model="gpt-5.5",
@@ -90,13 +121,9 @@ Attach tags to any request with the `x-hicap-tags` header. Its value is one flat
   The header is `x-hicap-tags` (plural), and its value is a single JSON object. Send one header per request — don't repeat the header or use comma-separated pairs.
 </Note>
 
-## Reserved and conventional dimensions
+The gateway accepts up to 32 keys. Each key must be nonblank and at most 64 UTF-16 code units, and each value may contain up to 256 UTF-16 code units. Exclude ASCII control characters. Keep both the serialized JSON and the header value within 8,192 UTF-8 bytes. The gateway returns HTTP 400 for malformed tags.
 
-Some dimensions are best set once per service so spend can be sliced consistently across every request it makes. Dimensions like `env`, `system`, and `channel` fall into this group — set them once in your client and they ride along on everything. Per-call dimensions like `feature` or `agent` then pinpoint what a specific request was doing inside that service.
-
-Note that you don't need a dimension for which Application a request came from — that already rolls up from the Key you called with.
-
-This is a convention and a good practice, not an enforced API restriction: enforcement is caller-side today, so it's up to your client to apply these consistently.
+Your key identifies the Application automatically. When an enforced tag policy applies to a gateway request, its value takes precedence over a caller-supplied value for the same ID.
 
 ## Identity dimensions
 
@@ -109,7 +136,7 @@ Identity context describes who initiated application work. It complements the si
 | User tier, when applicable | That user's entitlement when the workflow began | Authoritative entitlement scoped to the user and, where applicable, the active tenant |
 | Trigger type | User action, scheduled work, or system event | Existing workflow entrypoint |
 
-Reuse approved field names. When none exist, `customer_org`, `end_user`, `user_tier`, and `trigger` are possible application conventions, not reserved fields. Keep user tier separate from organization plan, wallet balance, and model tier. Preserve the initiating snapshot through delayed jobs and retries while continuing to enforce current authorization.
+Reuse approved IDs. If your application has no established convention, consider `customer_org`, `end_user` and `user_tier` as custom dimensions subject to the safeguards below. Use `trigger` for the initiating event. Keep user tier separate from organization plan, wallet balance, and model tier. Preserve the initiating snapshot through delayed jobs and retries while continuing to enforce current authorization.
 
 Organization and tier are independently optional. A users-only app can attribute its initiating user without creating a tenant. An app without personal tiers omits `user_tier`; a shared organization plan may instead be assessed as a separate `organization_plan` business dimension. Missing or blocked context in one field does not suppress other independently permitted fields. Continue enforcing the application's actual user/resource and tenant authorization.
 

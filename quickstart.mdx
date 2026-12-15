@@ -24,7 +24,7 @@ Read https://docs.hicap.ai/onboarding-prompts/configure-client and help me set t
 
 ### 2. Set up base attribution
 
-Identify the feature, operation, and other relevant dimensions for each request, then verify the outgoing tags.
+Identify the feature, operation and other applicable [dimensions](/concepts/tags-dimensions-segments#dimension-catalog). Verify that each outgoing tag uses its stable `unique_id` as the key. For example, the display name **Environment** maps to `env`.
 
 ```text wrap title="Attribution"
 Read https://docs.hicap.ai/onboarding-prompts/attribution and help me set this up.

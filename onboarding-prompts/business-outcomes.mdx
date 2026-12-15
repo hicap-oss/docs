@@ -53,6 +53,11 @@ Build on the base and identity steps; do not replace them with generic analytics
    and existing custom keys. Distinguish observed, approved, proposed, missing,
    and intentionally non-applicable fields. Do not assume a report means deployed.
    Reuse approved names and values; do not rename, overwrite, or duplicate them.
+   Record a display Name and stable unique_id for each custom dimension.
+   Use only the unique_id in request keys and segment rules. Preserve the ID
+   if a label changes. Distinguish operation (model step), action (request kind),
+   function (specific tool), and trigger (initiating event). Keep observed
+   harness and agent_type separate from the business role in agent.
    Require the existing Hicap client and tagging helper for implementation.
    If missing, report the prerequisite and defer dependent tagging changes.
    User, organization, and tier context are independently optional. Reuse available approved

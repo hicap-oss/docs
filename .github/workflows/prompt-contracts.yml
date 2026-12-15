@@ -2,6 +2,8 @@ name: Prompt contracts
 on:
   pull_request:
     paths:
+      - 'attribution-tags.json'
+      - 'analytics/external-applications.mdx'
       - 'onboarding-prompts/**'
       - 'concepts/implement-attribution-with-an-agent.mdx'
       - 'scripts/*prompts.test.cjs'
@@ -17,6 +19,10 @@ on:
   push:
     branches: [main]
     paths:
+      - 'attribution-tags.json'
+      - 'analytics/external-applications.mdx'
+      - 'concepts/tags-dimensions-segments.mdx'
+      - 'quickstart.mdx'
       - 'onboarding-prompts/**'
       - 'concepts/implement-attribution-with-an-agent.mdx'
       - 'scripts/*prompts.test.cjs'

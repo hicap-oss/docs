@@ -102,7 +102,7 @@
             "name": "x-hicap-tags",
             "in": "header",
             "required": false,
-            "description": "One JSON object mapping dimension keys to short string values. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling; see the identity attribution guide.",
+            "description": "One flat JSON object mapping each case-sensitive unique_id to a short string value. Use agent_type for the display name Agent Type. Limit the header to 32 keys and 8192 UTF-8 bytes, with up to 64 UTF-16 code units per key and 256 per value. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling.",
             "schema": {
               "type": "string"
             },
@@ -276,7 +276,7 @@
             "name": "x-hicap-tags",
             "in": "header",
             "required": false,
-            "description": "One JSON object mapping dimension keys to short string values. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling; see the identity attribution guide.",
+            "description": "One flat JSON object mapping each case-sensitive unique_id to a short string value. Use agent_type for the display name Agent Type. Limit the header to 32 keys and 8192 UTF-8 bytes, with up to 64 UTF-16 code units per key and 256 per value. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling.",
             "schema": {
               "type": "string"
             },
@@ -362,7 +362,7 @@
             "name": "x-hicap-tags",
             "in": "header",
             "required": false,
-            "description": "One JSON object mapping dimension keys to short string values. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling; see the identity attribution guide.",
+            "description": "One flat JSON object mapping each case-sensitive unique_id to a short string value. Use agent_type for the display name Agent Type. Limit the header to 32 keys and 8192 UTF-8 bytes, with up to 64 UTF-16 code units per key and 256 per value. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling.",
             "schema": {
               "type": "string"
             },
@@ -439,7 +439,7 @@
             "name": "x-hicap-tags",
             "in": "header",
             "required": false,
-            "description": "One JSON object mapping dimension keys to short string values. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling; see the identity attribution guide.",
+            "description": "One flat JSON object mapping each case-sensitive unique_id to a short string value. Use agent_type for the display name Agent Type. Limit the header to 32 keys and 8192 UTF-8 bytes, with up to 64 UTF-16 code units per key and 256 per value. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling.",
             "schema": {
               "type": "string"
             },
@@ -516,7 +516,7 @@
             "name": "x-hicap-tags",
             "in": "header",
             "required": false,
-            "description": "One JSON object mapping dimension keys to short string values. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling; see the identity attribution guide.",
+            "description": "One flat JSON object mapping each case-sensitive unique_id to a short string value. Use agent_type for the display name Agent Type. Limit the header to 32 keys and 8192 UTF-8 bytes, with up to 64 UTF-16 code units per key and 256 per value. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling.",
             "schema": {
               "type": "string"
             },
@@ -581,7 +581,7 @@
             "name": "x-hicap-tags",
             "in": "header",
             "required": false,
-            "description": "One JSON object mapping dimension keys to short string values. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling; see the identity attribution guide.",
+            "description": "One flat JSON object mapping each case-sensitive unique_id to a short string value. Use agent_type for the display name Agent Type. Limit the header to 32 keys and 8192 UTF-8 bytes, with up to 64 UTF-16 code units per key and 256 per value. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling.",
             "schema": {
               "type": "string"
             },
@@ -645,7 +645,7 @@
             "name": "x-hicap-tags",
             "in": "header",
             "required": false,
-            "description": "One JSON object mapping dimension keys to short string values. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling; see the identity attribution guide.",
+            "description": "One flat JSON object mapping each case-sensitive unique_id to a short string value. Use agent_type for the display name Agent Type. Limit the header to 32 keys and 8192 UTF-8 bytes, with up to 64 UTF-16 code units per key and 256 per value. Never include secrets or direct personal identifiers. Opaque identity references require approved policy and verified destination handling.",
             "schema": {
               "type": "string"
             },

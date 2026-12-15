@@ -36,7 +36,7 @@ A **Connection** belongs to an Application and provides the context for its prim
 
 ### Keys
 
-A **Key** is the credential your client actually sends. Every Connection carries two Keys — a **primary** and a **secondary** — and either one is equally valid for making requests.
+A **Key** is the credential your client sends. Either the **primary** or **secondary** key works for that connection. Use an LLM connection for model requests and an [OTEL connection](/analytics/external-applications) to report usage from other providers. Both can belong to the same application.
 
 The two keys support rotation: move clients to one key, verify the old key is no longer in use, and then regenerate the old key. Plan and verify the transition for all clients before revoking or regenerating a key.
 

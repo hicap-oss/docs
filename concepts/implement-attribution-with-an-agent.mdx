@@ -51,7 +51,7 @@ Read https://docs.hicap.ai/onboarding-prompts/configure-client and help me set t
 
 ## 2. Set up attribution
 
-With the Hicap client configured, add source-backed values for six starter dimensions: Env, Feature, Operation, System, Agent, and Domain. Attribution uses existing Hicap routes and does not change your provider, models or fallback routing; if no Hicap client exists, it reports that prerequisite and points to client setup.
+With the Hicap client configured, assess the six starter dimensions in the [dimension catalog](/concepts/tags-dimensions-segments#dimension-catalog). These are Agent, Environment, System, Feature, Domain and Operation. Attribution uses existing Hicap routes and does not change your provider, models or fallback routing. The agent checks for a client first. If no Hicap client exists, it reports that prerequisite and points to client setup.
 
 ```text wrap title="Complete attribution"
 Read https://docs.hicap.ai/onboarding-prompts/attribution and help me set this up.
@@ -61,7 +61,7 @@ Read https://docs.hicap.ai/onboarding-prompts/attribution and help me set this u
 
 ### How dimensions describe a request
 
-Service-wide values and caller-specific values work together. The following example illustrates possible labels; choose values supported by your own code and conventions.
+Ask for the display Name and stable `unique_id` of every dimension, including custom ones. Only the ID goes in the header. For example, **Agent Type** uses `agent_type` for the technical role reported by a harness. Use `agent` for the named business role.
 
 For example, the same service might use `operation: rewrite-question` for one model call and `operation: answer` for another. Agent or Domain values should be included only when supported by the application's context. A valid header alone does not establish that every applicable workflow or dimension is covered.
 

@@ -65,7 +65,7 @@ icon: 'question'
 
 <AccordionGroup>
   <Accordion title="How do requests appear under my application?">
-    The key identifies its Connection and Application, so structural usage rolls up automatically. For labels such as feature, agent, and environment, send request tags. See [Applications, Connections & Keys](/concepts/applications-connections-keys) and [Tags, Dimensions & Segments](/concepts/tags-dimensions-segments).
+    The key identifies its Connection and Application, so structural usage rolls up automatically. Send [request tags](/concepts/tags-dimensions-segments#dimension-catalog) for descriptive context. For example, **Agent Type** uses `agent_type` for a reported technical role. Use [OTEL span attributes](/analytics/external-applications#request-tags) to report calls routed outside Hicap.
   </Accordion>
   <Accordion title="Why can traffic still appear as Unattributed?">
     A selected dimension may be missing even when other tags are present. Distinguish a missing known role, a dimension that does not apply, unresolved configuration, old traffic, and an ingestion or display problem. Verify new requests after deployment in the matching application and environment. Changing a helper does not backfill historical tags.
