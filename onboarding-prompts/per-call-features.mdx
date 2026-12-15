@@ -16,7 +16,10 @@ product routes, grading modes, workers, jobs, scripts and fallbacks to the final
 HTTP request. Reuse named pipeline roles from source even when the application
 does not call that mode "multi-agent". Preserve the caller's business feature and
 trigger through shared clients, fan-out, retries and queues; keep concurrent calls
-isolated. Do not replace every workflow's feature with the helper's step name.
+isolated. Use the unique_id as the key and keep the Name for display.
+Distinguish the model step (operation), request kind (action), specific tool
+(function) and initiating event (trigger). Omit any value without evidence.
+Do not replace every workflow's feature with the helper's step name.
 List every deferred or untested path and genuinely non-applicable dimension.
 
 Before making changes, read and apply the complete versioned shared contract at

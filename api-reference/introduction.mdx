@@ -70,7 +70,7 @@ OpenAI-compatible chat streams use incremental events and normally end with `dat
 
 ## Attribution
 
-Structural usage rolls up from your key. Add descriptive dimensions through one `x-hicap-tags` header containing a flat JSON object of string values. See [Tags, Dimensions & Segments](/concepts/tags-dimensions-segments) for tagging and coverage guidance.
+Your key identifies the application. For gateway requests, send one `x-hicap-tags` header containing a flat JSON object of string values. Use each dimension's stable `unique_id` as the key. For example, **Agent Type** is the display name for `agent_type`. See the [dimension catalog](/concepts/tags-dimensions-segments#dimension-catalog) for examples, header limits and custom dimensions. External usage follows the [OTEL span format](/analytics/external-applications#request-tags).
 
 ## Rate limits
 

@@ -167,8 +167,10 @@ Current-state report requirements:
   attribution verified. Use passed/failed/untested/not-applicable, with evidence.
   State the denominator before reporting coverage; aggregated dimension values
   must not hide distinct call sites or untested paths.
-- For Env, Feature, Operation, System, Agent and Domain, record only existing
+- For Environment, Feature, Operation, System, Agent and Domain, record only existing
   emitted values, their source and scope, and missing or unresolved configuration.
+  Report each existing display Name alongside its stable unique_id. Compare
+  the actual key before and after setup. Leave custom IDs and values intact.
   Describe existing aggregation and role/harness conventions without proposing
   new values or a taxonomy. Leave dimension recommendations to attribution.
 - Separate pre-existing application defects, introduced regressions, untested

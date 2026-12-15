@@ -1,10 +1,10 @@
 ---
-title: 'External Connections'
+title: 'OTEL connections'
 description: 'Bring AI usage from outside the Hicap AI Gateway into Hicap analytics with OpenTelemetry'
 icon: 'chart-line'
 ---
 
-An **external connection** tracks AI usage from systems that don't send requests through the Hicap AI Gateway. That includes your own provider accounts, self-hosted models, and other gateways. You report that usage with OpenTelemetry. Hicap then shows it in the connection's logs and analytics, next to the rest of your usage.
+An **OTEL connection** reports usage from your own provider accounts, self-hosted models or other gateways to Hicap with OpenTelemetry. Keep your existing model routes. Report only calls made outside the Hicap AI Gateway so each call is counted once.
 
 External usage is **reporting only**. It never charges your Hicap wallet, and it is never billed as Hicap spend.
 
@@ -30,19 +30,21 @@ Your model requests keep going straight to your provider. Hicap only receives th
 ## Set up an external connection
 
 <Steps>
-  <Step title="Create the external connection">
-    In the [Hicap Platform](https://platform.hicap.ai/), open **External connections** and choose **New external connection**. Give it a name of up to 40 characters.
-  </Step>
-  <Step title="Copy the analytics key">
-    Hicap creates an **analytics key** for the connection and shows it. Copy it and store it as a secret. You can view it again later from the connection's key details.
+  <Step title="Select the application">
+    In the correct organization, open [Connections → OTEL connections](https://platform.hicap.ai/connections?application=all&tab=analytics). If the application already has an OTEL connection, choose **Open** and go to the next step.
 
-    An analytics key can only report usage. It can't make inference requests, and your inference keys can't report external usage.
+    Otherwise, select **New connection → OTEL connection**. Choose the **Application** or **+ New application** and select **Continue**. Verify your identity if prompted, enter a **Connection name**, review **Expiration** and choose **Create connection**.
+  </Step>
+  <Step title="Copy the OTEL key">
+    Copy the **Traces endpoint** and **OTEL key**. For an existing connection, find the endpoint under **Exporter settings** and choose **Copy** under **Primary and secondary keys**. Store the key securely. The connection ID cannot authenticate an exporter.
+
+    An OTEL key reports usage for the selected application. It cannot make model requests. An LLM key cannot submit external usage.
   </Step>
   <Step title="Point your OpenTelemetry exporter at Hicap">
-    Configure your OTLP/HTTP trace exporter with the Hicap endpoint, and send the analytics key in the `api-key` header. See [Configure your exporter](#configure-your-exporter).
+    Configure your OTLP/HTTP trace exporter with the Hicap endpoint and send the OTEL key in the `api-key` header. See [Configure your exporter](#configure-your-exporter).
   </Step>
   <Step title="Check your analytics">
-    Make a few model calls. Requests and token counts appear in the connection's logs and analytics once Hicap processes them.
+    After the next export, select that application and time window in **Logs**. Open a recent request and check **Request tags** before comparing it with **Attribution**.
   </Step>
 </Steps>
 
@@ -53,7 +55,7 @@ Your model requests keep going straight to your provider. Hicap only receives th
 | Traces endpoint | `https://api.hicap.ai/otel/v1/traces` |
 | Protocol | OTLP/HTTP with protobuf (`application/x-protobuf`) or JSON (`application/json`) |
 | Compression | None or `gzip` |
-| Authentication | `api-key: <your analytics key>` header |
+| Authentication | `api-key: <your OTEL key>` header |
 
 Most OpenTelemetry SDKs read the standard exporter environment variables:
 
@@ -75,7 +77,7 @@ Hicap accepts traces only. gRPC, OTLP metrics, and OTLP logs are not supported.
 
 ### Example: Python
 
-This example records one chat call as an inference span and exports it to Hicap.
+This example records one chat call as an inference span. It includes optional [request tags](#request-tags) for a collector that supports them.
 
 ```python
 from opentelemetry import trace
@@ -100,6 +102,9 @@ tracer = trace.get_tracer("support-assistant")
 with tracer.start_as_current_span("chat gpt-4o", kind=trace.SpanKind.CLIENT) as span:
     response = client.chat.completions.create(model="gpt-4o", messages=messages)
     span.set_attribute("gen_ai.operation.name", "chat")
+    span.set_attribute("hicap.tag.env", "Production")
+    span.set_attribute("hicap.tag.feature", "article-search")
+    span.set_attribute("hicap.tag.operation", "rewrite-question")
     span.set_attribute("gen_ai.provider.name", "openai")
     span.set_attribute("gen_ai.request.model", "gpt-4o")
     span.set_attribute("gen_ai.response.model", response.model)
@@ -130,6 +135,9 @@ curl https://api.hicap.ai/otel/v1/traces \
           "endTimeUnixNano": "1767225601200000000",
           "attributes": [
             { "key": "gen_ai.operation.name", "value": { "stringValue": "chat" } },
+            { "key": "hicap.tag.env", "value": { "stringValue": "Production" } },
+            { "key": "hicap.tag.feature", "value": { "stringValue": "article-search" } },
+            { "key": "hicap.tag.operation", "value": { "stringValue": "rewrite-question" } },
             { "key": "gen_ai.provider.name", "value": { "stringValue": "openai" } },
             { "key": "gen_ai.request.model", "value": { "stringValue": "gpt-4o" } },
             { "key": "gen_ai.usage.input_tokens", "value": { "intValue": "1200" } },
@@ -142,7 +150,7 @@ curl https://api.hicap.ai/otel/v1/traces \
   }'
 ```
 
-A successful request returns `{}`. Use a new `traceId` and `spanId` for each test, because Hicap records each span only once.
+A successful request returns `{}`. Use current timestamps and new `traceId` and `spanId` values for each test. Reusing the same IDs leaves the first accepted copy in place, including its original tags.
 
 ## Span requirements
 
@@ -167,6 +175,27 @@ Hicap records a span as usage only when it is an inference span:
 
 Model, provider, and `service.name` values can be up to 128 characters. Longer or empty values show as `unknown`. Values with control characters are rejected. Token counts must be non-negative whole numbers, and cache tokens can't be more than total input tokens.
 
+### Request tags
+
+Check that your collector supports attribution before relying on these fields. A successful export can record usage even when the collector ignores a tag.
+
+Use the [dimension catalog](/concepts/tags-dimensions-segments#dimension-catalog) for names and meanings. Each tag has a display Name and a stable `unique_id`. Send only the ID in the attribute key. For example, **Agent Type** becomes `hicap.tag.agent_type`.
+
+| Source | IDs | How to send |
+| --- | --- | --- |
+| Standard | `agent`, `env`, `system`, `feature`, `domain`, `operation` | String span attribute `hicap.tag.<unique_id>` |
+| Optional | `action`, `function`, `trigger` | String span attribute `hicap.tag.<unique_id>` when known |
+| Observed | `agent_type` | String span attribute `hicap.tag.agent_type` when the harness reports a role |
+| Observed | `harness` | Resource attribute `service.name` identifies the software client |
+
+For example, `gen_ai.operation.name=chat` identifies the inference API, while `hicap.tag.operation=rewrite-question` describes its purpose. The collector derives Harness from `service.name`, Provider from provider metadata and Source from the external reporting path. Sending `hicap.tag.harness` cannot override Harness.
+
+Send each supported span key once with a nonblank string of at most 256 UTF-16 code units. Omit control characters, unpaired surrogates, credentials, prompts, personal identifiers, private paths and session IDs. The collector ignores malformed, repeated and unsupported tag attributes within a valid span. Custom gateway keys are outside this OTLP list.
+
+For Brewgate, review which labels are approved for export. Existing configurations require an explicit opt-in to export Operation. Check that your collector accepts it first. Preserve the exact case of existing values such as `production`, even when the example uses `Production`.
+
+New Attribution flows select the six standard dimensions by default. Use **Dimensions** in the flow to select the five optional and observed dimensions, including Harness and Agent Type. All 11 are built in and use no custom slots.
+
 ### Optional Hicap attributes
 
 | Attribute | Type | Meaning |
@@ -179,7 +208,7 @@ Costs you report are shown as external estimates, separate from billed Hicap spe
 
 ### What Hicap stores
 
-Hicap keeps only the usage metadata described above, plus the trace ID, span ID, timing, and status. It doesn't store prompts, responses, span events, links, or any other attributes.
+The collector keeps the usage metadata and supported tags described above, plus the trace ID, span ID, timing and status. It excludes other attributes, span events and links. Treat supported labels as stored data.
 
 ## How usage appears
 
@@ -213,8 +242,8 @@ Contact [support@hicap.ai](mailto:support@hicap.ai) if you need higher limits.
 | Status | Meaning | What to do |
 | --- | --- | --- |
 | `400` | The body isn't a valid OTLP traces request, has more than 256 spans, isn't valid gzip, or the URL has query parameters. It's also returned when the request has more than one `api-key` value. None of its spans are recorded. | Fix the request, for example by lowering your exporter's batch size. Send exactly one `api-key` header. Don't retry it unchanged. |
-| `401` | The `api-key` header is missing, or it isn't a valid analytics key. | Send your analytics key in the `api-key` header. |
-| `403` | The key can't send analytics, or the external connection is inactive. | Use an analytics key, and check that the connection is active. |
+| `401` | The `api-key` header is missing or invalid. | Send the OTEL key in the `api-key` header. |
+| `403` | The key cannot send analytics or the connection is inactive. | Check that the OTEL connection is active and the key belongs to it. |
 | `413` | The body is over 1 MiB, before or after gzip decompression. | Lower your exporter's batch size. If a single span is over the limit, record less in it, for example fewer or shorter attributes. |
 | `415` | Unsupported content type or encoding. | Use `application/x-protobuf` or `application/json`, with no compression or `gzip`. |
 | `429` | You hit a limit. | Retry after the `Retry-After` delay. |

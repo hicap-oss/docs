@@ -1,0 +1,13 @@
+[
+  { "name": "Agent", "unique_id": "agent", "kind": "standard" },
+  { "name": "Environment", "unique_id": "env", "kind": "standard" },
+  { "name": "System", "unique_id": "system", "kind": "standard" },
+  { "name": "Feature", "unique_id": "feature", "kind": "standard" },
+  { "name": "Domain", "unique_id": "domain", "kind": "standard" },
+  { "name": "Operation", "unique_id": "operation", "kind": "standard" },
+  { "name": "Action", "unique_id": "action", "kind": "optional" },
+  { "name": "Function", "unique_id": "function", "kind": "optional" },
+  { "name": "Trigger", "unique_id": "trigger", "kind": "optional" },
+  { "name": "Agent Type", "unique_id": "agent_type", "kind": "observed" },
+  { "name": "Harness", "unique_id": "harness", "kind": "observed" }
+]

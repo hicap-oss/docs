@@ -19,7 +19,7 @@ Attribution answers: **which workflow does each request belong to, and what prov
     **You get:** an attribution coverage map. If no Hicap client exists, stop tagging work and use the client setup prompt first.
   </Step>
   <Step title="Decide: ground each label in evidence">
-    Assess Env, Feature, Operation, System, Agent, and Domain using the code and approved application conventions. Distinguish observed values from proposed meanings.
+    Assess Environment, Feature, Operation, System, Agent and Domain using the code and approved application conventions. Check the [display names and stable IDs](/concepts/tags-dimensions-segments#dimension-catalog). Distinguish observed values from proposed meanings.
 
     **You get:** each value's source and scope, with missing values classified as a bug, unresolved configuration, or not applicable. Do not invent labels to fill a chart.
   </Step>
@@ -96,15 +96,38 @@ Hicap attribution contract:
   one JSON object with string values. Preserve reviewed existing tags and merge precedence;
   reject malformed/duplicate keys or headers and unsafe values. Keep defaults
   immutable and caller context isolated across concurrent requests.
-- Reuse the application's approved naming and configuration. Assess agent,
-  env, system, feature, operation and domain; preserve useful existing dimensions
-  such as trigger. These are conventions, not a gateway allowlist.
-  agent = the responsible AI workflow or named model-powered pipeline role;
-  env = explicit deployment context (NODE_ENV alone is insufficient);
-  system = stable application/service; feature = the caller's business capability;
-  domain = the application's approved business context or existing convention.
-  operation = the model-powered action within a feature (for example create or
-  update). Keep model steps separate from business features where both exist.
+- Record each dimension's display Name and stable, case-sensitive unique_id.
+  Send only the unique_id as the JSON key, including for custom dimensions.
+  Preserve approved IDs when a label changes. Check final headers for display
+  names, nested metadata and duplicate aliases. Use up to 32 keys, 64 UTF-16
+  code units per key and 256 per value. Keep the JSON and header value within
+  8,192 UTF-8 bytes. Omit blank keys and control characters. Check enforced
+  policy values before diagnosing gaps.
+- Assess six standard dimensions. Use only applicable, approved values.
+  Agent / agent = responsible AI workflow or named business role.
+  Environment / env = explicit deployment context (NODE_ENV alone is insufficient).
+  Preserve exact case. Brewgate uses Production in its examples. Keep production
+  if that is the deployment's approved value.
+  System / system = stable application or service responsible for the work.
+  Feature / feature = business capability the caller is using.
+  Domain / domain = approved business area.
+  Operation / operation = model-powered step within a feature, such as rewrite-question.
+- Preserve optional dimensions only with evidence for this request.
+  Action / action = request kind, such as turn.
+  Function / function = identified tool or function. A list of available tools
+  does not establish which tool was used.
+  Trigger / trigger = initiating event, such as a user action or scheduled job.
+- Keep observed context separate from business roles.
+  Agent Type / agent_type = technical role reported by the harness.
+  Harness / harness = software client making the request.
+  Do not infer business roles from these observations. All 11 dimensions are
+  built in. New Attribution flows select the six standard dimensions by default.
+  Select optional and observed dimensions in the flow without using custom slots.
+  Check organization settings only for custom IDs.
+  For existing OTLP reporting, verify collector support separately. Harness
+  comes from resource service.name. The other ten IDs use hicap.tag.<unique_id>
+  string attributes on the inference span. Keep gen_ai.operation.name separate
+  from the business step. Do not enable new exports or retag external routes.
 - Record the provenance and intended application/environment of each proposed
   default. Do not silently reuse a value from a different app, experiment or
   earlier scenario when its applicability is unclear. Surface the conflict and
@@ -189,7 +212,7 @@ Current-state report requirements:
   attribution verified. Use passed/failed/untested/not-applicable, with evidence.
   State the denominator before reporting coverage; aggregated dimension values
   must not hide distinct call sites or untested paths.
-- For Env, Feature, Operation, System, Agent and Domain show observed/emitted values,
+- For Environment, Feature, Operation, System, Agent and Domain show observed/emitted values,
   source and scope, suggestions separately, and reasons for omission. Explain
   intentional aggregation, such as multiple artifact formats sharing one feature.
   A generic starter package name is a candidate system name, not an approved

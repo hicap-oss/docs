@@ -57,6 +57,8 @@ If local preview fails, first reinstall dependencies with `pnpm install`. If a p
 
 ## Agent onboarding prompts
 
+The [dimension catalog](attribution-tags.json) matches the catalog used by the gateway and reporting tools. Keep each `unique_id` stable when editing a display name. Update the [dimension guide](concepts/tags-dimensions-segments.mdx), the [OTEL guide](analytics/external-applications.mdx), the complete attribution prompt and the shared focused contract together. The prompt tests compare their IDs and names with the catalog.
+
 The guide at `/concepts/implement-attribution-with-an-agent` copies short instructions such as:
 
 ```text
